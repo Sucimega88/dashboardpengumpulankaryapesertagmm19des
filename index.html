@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengumpulan karya pop-up book</title>
+<meta name="description" content="Kirim tautan karya pop-up book digital Canva dan lihat jumlah karya yang sudah masuk. Webinar Beyond the Pages, Guru Merdeka Mengajar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Tata letak: satu kolom 960px. Formulir kirim di atas, ringkasan dan diagram di bawah. Palet mengikuti slide webinar. */
+:root{
+  --bg:#fff8ec; --surface:#ffffff; --ink:#2b2233; --muted:#6c6275; --line:#eadfcb;
+  --accent:#c71f68; --accent-ink:#ffffff; --accent-soft:#fde4ee; --orange:#e9801a;
+  --good:#1b7f52; --good-bg:#dcf2e5; --warn:#8f5700; --warn-bg:#ffeac2; --info:#4b5675; --info-bg:#e7eaf3;
+  --danger:#b3261e; --focus:#1a5fd0; --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.05);
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif; --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1722; --surface:#272030; --ink:#f6efe6; --muted:#b5aabf; --line:#3d3247;
+    --accent:#ff7ab0; --accent-ink:#2a0f1c; --accent-soft:#4a2338; --orange:#ffa850;
+    --good:#6fd9a2; --good-bg:#1f3a2d; --warn:#ffc561; --warn-bg:#40300f; --info:#b6bfdc; --info-bg:#2e3347;
+    --danger:#ff8a80; --focus:#8ab4ff; --shadow:none; color-scheme:dark;
+  }
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.15}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 64px}
+.top{padding-bottom:18px;border-bottom:3px solid var(--orange)}
+.top .org{margin:0 0 6px;font-weight:800;color:var(--accent);font-size:14px;letter-spacing:.02em}
+.top h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+.top p{margin:8px 0 0;color:var(--muted);max-width:62ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:22px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.notice{margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-weight:700;display:none}
+.notice.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <p class="org">Guru Merdeka Mengajar</p>
+  <h1>Kirim karya pop-up book Anda</h1>
+  <p>Webinar Beyond the Pages: kreasi digital pop-up book interaktif dengan Canva, 19 Desember 2026. Tempel tautan karya Canva Anda di formulir di bawah.</p>
+</header>
+<div class="notice" id="notice" role="status">Halaman ini belum tersambung ke Google Sheet. Isi API_URL di bagian CONFIG pada berkas index.html.</div>
+
+<style>
+.field{display:grid;gap:4px;margin:0 0 14px}
+.field label{font-weight:700;font-size:15px}
+.field .opt{font-weight:400;color:var(--muted)}
+.field input[type=text],.field input[type=email],.field textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.field input:focus{border-color:var(--accent)}
+.field .err{color:var(--danger);font-size:13px;min-height:0}
+.field .hint{color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:4px 0 6px}
+.agree input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.privacy{color:var(--muted);font-size:13px;margin:12px 0 0}
+#result{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;font-weight:700}
+#result.ok{display:block;background:var(--good-bg);color:var(--good)}
+#result.bad{display:block;background:var(--warn-bg);color:var(--warn)}
+</style>
+<section class="panel" aria-labelledby="h-kirim">
+  <h2 id="h-kirim">Formulir pengumpulan</h2>
+  <p class="sub">Tanda * wajib diisi.</p>
+  <form id="form" novalidate autocomplete="on">
+    <div class="field"><label for="nama">Nama lengkap *</label><input id="nama" name="nama" type="text" autocomplete="name" maxlength="120"><span class="err" id="nama-err" aria-live="polite"></span></div>
+    <div class="two">
+      <div class="field"><label for="sekolah">Asal sekolah *</label><input id="sekolah" name="sekolah" type="text" autocomplete="organization" maxlength="160"><span class="err" id="sekolah-err" aria-live="polite"></span></div>
+      <div class="field"><label for="kota">Kota atau kabupaten</label><input id="kota" name="kota" type="text" maxlength="80"></div>
+    </div>
+    <div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120"><span class="hint">Dipakai untuk keperluan sertifikat.</span><span class="err" id="email-err" aria-live="polite"></span></div>
+    <div class="field"><label for="tema">Tema atau judul pop-up book <span class="opt">(opsional)</span></label><input id="tema" name="tema" type="text" maxlength="160" placeholder="Contoh: Siklus Air"></div>
+    <div class="field" id="kode-field" hidden><label for="kode">Kode peserta *</label><input id="kode" name="kode" type="text" autocomplete="off" maxlength="40"><span class="hint">Kode diumumkan oleh narasumber saat webinar.</span><span class="err" id="kode-err" aria-live="polite"></span></div>
+    <div class="field"><label for="link">Tautan karya Canva *</label><input id="link" name="link" type="text" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://www.canva.com/design/..."><span class="hint">Di Canva: Bagikan, lalu atur akses ke "siapa saja yang memiliki tautan dapat melihat", dan salin tautannya.</span><span class="err" id="link-err" aria-live="polite"></span></div>
+    <div class="hp" aria-hidden="true"><label for="website">Jangan diisi</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="field"><div class="agree"><input id="setuju" type="checkbox"><label for="setuju">Karya ini saya buat sendiri dengan bantuan AI dan tidak memuat identitas siswa. *</label></div><span class="err" id="setuju-err" aria-live="polite"></span></div>
+    <button class="btn" id="kirim" type="submit">Kirim karya</button>
+    <div id="result" role="status" aria-live="polite"></div>
+    <p class="privacy">Nama, sekolah, email, dan tautan hanya dilihat panitia. Halaman ini hanya menampilkan jumlah karya yang masuk.</p>
+  </form>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile .lbl{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.all{background:var(--accent)}.dot.cek{background:var(--info)}.dot.layak{background:var(--good)}
+.tile .num{font-family:var(--font-display);font-weight:800;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media (max-width:760px){.charts{grid-template-columns:1fr}}
+.charts .panel{margin-top:0}
+.cbox{position:relative}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-opacity:.55;stroke-width:1}
+.chart .tk{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
+.chart .val{fill:var(--ink);font-size:13px;font-weight:800;font-family:var(--font-body)}
+.chart .bar{fill:var(--accent)}
+.chart rect[tabindex]:hover{fill:var(--accent-soft);fill-opacity:.5}
+.chart rect[tabindex]:focus{outline:none;fill:var(--accent-soft);fill-opacity:.6}
+.donutwrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.donut{width:160px;height:160px;flex:none;overflow:visible}
+.donut .ring{stroke:var(--line);stroke-width:22}
+.donut .seg{stroke-width:22;stroke-linecap:butt}
+.donut .seg.layak{stroke:var(--good)}.donut .seg.revisi{stroke:var(--warn)}.donut .seg.baru{stroke:var(--info)}
+.donut .seg:focus{outline:none;stroke-width:26}
+.donut .cn{fill:var(--ink);font-family:var(--font-display);font-weight:800;font-size:30px}
+.donut .cl{fill:var(--muted);font-size:12px;font-family:var(--font-body)}
+#legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1 1 170px}
+#legend li{display:grid;grid-template-columns:14px 1fr auto 44px;gap:8px;align-items:center;font-size:14px}
+#legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw.layak{background:var(--good)}.sw.revisi{background:var(--warn)}.sw.baru{background:var(--info)}
+#legend b{font-variant-numeric:tabular-nums}
+#legend .pc{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap;z-index:5}
+details.numbers{margin-top:12px}
+details.numbers summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.tbls{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+.tbls table{border-collapse:collapse;font-size:14px;min-width:200px}
+.tbls th,.tbls td{padding:4px 12px;border-bottom:1px solid var(--line);text-align:left}
+.tbls td:last-child,.tbls th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stamp{color:var(--muted);font-size:13px;margin-top:10px}
+</style>
+<section aria-label="Ringkasan karya yang masuk">
+  <div class="tiles">
+    <div class="tile"><div class="lbl"><i class="dot all"></i>Karya masuk</div><div class="num" id="t-total">0</div></div>
+    <div class="tile"><div class="lbl"><i class="dot cek"></i>Sudah diperiksa</div><div class="num" id="t-cek">0</div></div>
+    <div class="tile"><div class="lbl"><i class="dot layak"></i>Layak sertifikat</div><div class="num" id="t-layak">0</div></div>
+  </div>
+  <div class="charts">
+    <div class="panel cbox">
+      <h2>Karya masuk per hari</h2>
+      <p class="sub" id="bar-sub">Belum ada karya masuk</p>
+      <div id="chart-bar"></div>
+      <div class="tip" hidden></div>
+    </div>
+    <div class="panel cbox">
+      <h2>Status karya</h2>
+      <p class="sub">Dari semua karya yang masuk</p>
+      <div class="donutwrap"><div id="chart-donut"></div><ul id="legend"></ul></div>
+      <div class="tip" hidden></div>
+    </div>
+  </div>
+  <details class="panel numbers">
+    <summary>Lihat angka diagram</summary>
+    <div class="tbls"><table id="tbl-day"></table><table id="tbl-status"></table></div>
+  </details>
+  <p class="stamp" id="stamp"></p>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ============ PENGATURAN: ubah di sini ============ */
+const CONFIG={
+  API_URL:"GANTI_DENGAN_URL_WEB_APP",   // URL web app dari Google Apps Script (berakhiran /exec)
+  PAKAI_KODE:false,                     // true bila KODE_PESERTA di Code.gs diisi
+  TANGGAL_WEBINAR:"2026-12-19",         // awal rentang diagram batang
+  MUAT_ULANG_DETIK:60                   // seberapa sering angka diperbarui
+};
+/* ================================================== */
+
+const $=(s,r)=>(r||document).querySelector(s);
+function h(tag,props){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else e.setAttribute(k,String(v));
+  }
+  for(const kid of Array.prototype.slice.call(arguments,2).flat()){if(kid==null||kid===false||kid==="")continue;e.append(kid.nodeType?kid:document.createTextNode(String(kid)))}
+  return e;
+}
+const configured=/^https:\/\/script\.google(usercontent)?\.com\//.test(CONFIG.API_URL);
+let stats={total:0,layak:0,revisi:0,baru:0,perHari:[]};
+
+/* ---------- formulir ---------- */
+function toHttps(s){
+  s=(s||"").trim();if(!s||/\s/.test(s))return"";
+  let u=s;
+  if(/^http:\/\//i.test(s))u="https://"+s.slice(7);
+  else if(!/^https:\/\//i.test(s)){
+    if(/^[a-z][a-z0-9+.-]*:/i.test(s))return"";
+    if(!/^[^\s\/]+\.[^\s\/]{2,}/.test(s))return"";
+    u="https://"+s;
+  }
+  try{const p=new URL(u);return p.protocol==="https:"?p.href:""}catch(e){return""}
+}
+function setErr(id,msg){$("#"+id+"-err").textContent=msg||""}
+function showResult(kind,msg){const r=$("#result");r.className=kind;r.textContent=msg}
+
+async function kirim(e){
+  e.preventDefault();
+  for(const k of ["nama","sekolah","email","link","setuju","kode"])setErr(k,"");
+  showResult("","");$("#result").style.display="";
+  const v=id=>$("#"+id).value.trim();
+  let bad=false;
+  if(!v("nama")){setErr("nama","Isi nama lengkap.");bad=true}
+  if(!v("sekolah")){setErr("sekolah","Isi asal sekolah.");bad=true}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))){setErr("email","Isi alamat email yang benar.");bad=true}
+  const link=toHttps(v("link"));
+  if(!link){setErr("link","Tempel alamat web karya Anda, misalnya https://www.canva.com/...");bad=true}
+  if(CONFIG.PAKAI_KODE&&!v("kode")){setErr("kode","Isi kode peserta.");bad=true}
+  if(!$("#setuju").checked){setErr("setuju","Centang pernyataan ini untuk melanjutkan.");bad=true}
+  if(bad){
+    const f=[...document.querySelectorAll(".err")].find(x=>x.textContent);
+    const i=f&&f.closest(".field")&&f.closest(".field").querySelector("input");
+    if(i)i.focus();
+    return;
+  }
+  if(!configured){showResult("bad","Formulir belum tersambung ke Google Sheet. Hubungi panitia.");return}
+  const btn=$("#kirim");btn.disabled=true;btn.textContent="Mengirim…";
+  let res=null;
+  try{
+    const r=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({
+      nama:v("nama"),sekolah:v("sekolah"),kota:v("kota"),email:v("email"),tema:v("tema"),link:link,kode:v("kode"),website:v("website"),setuju:true})});
+    res=await r.json();
+  }catch(err){res=null}
+  btn.disabled=false;btn.textContent="Kirim karya";
+  if(res&&res.ok){
+    showResult("ok",res.duplikat?"Tautan ini sudah tercatat sebelumnya. Terima kasih.":"Terima kasih, karya Anda sudah tercatat.");
+    $("#form").reset();
+    loadStats();
+  }else if(res&&res.error){showResult("bad",res.error)}
+  else showResult("bad","Karya belum terkirim. Periksa koneksi internet lalu coba lagi.");
+}
+
+/* ---------- ringkasan dan diagram ---------- */
+const NS="http://www.w3.org/2000/svg";
+function sv(tag,attrs){
+  const e=document.createElementNS(NS,tag);
+  for(const [k,v] of Object.entries(attrs||{}))if(v!=null)e.setAttribute(k,String(v));
+  for(const kid of Array.prototype.slice.call(arguments,2).flat()){if(kid==null)continue;e.append(kid.nodeType?kid:document.createTextNode(String(kid)))}
+  return e;
+}
+const pad2=n=>String(n).padStart(2,"0");
+const dayKey=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+const fmtDay=d=>{try{return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short"}).format(d)}catch(e){return dayKey(d)}};
+const parseKey=k=>{const p=k.split("-").map(Number);return new Date(p[0],p[1]-1,p[2],12)};
+function dailyCounts(){
+  const counts=new Map();
+  for(const x of stats.perHari||[])counts.set(x.tanggal,x.n);
+  let last=new Date();last.setHours(12,0,0,0);
+  let first=null;
+  for(const k of counts.keys()){const dt=parseKey(k);if(dt>last)last=dt;if(!first||dt<first)first=dt}
+  let start=parseKey(CONFIG.TANGGAL_WEBINAR);
+  if(first&&first<start)start=first;
+  if(!first&&start>last){start=new Date(last);start.setDate(start.getDate()-6)}
+  const minStart=new Date(last);minStart.setDate(minStart.getDate()-13);
+  if(start<minStart)start=minStart;
+  const days=[];
+  for(let dt=new Date(start);dt<=last;dt.setDate(dt.getDate()+1)){const c=new Date(dt);days.push({date:c,n:counts.get(dayKey(c))||0})}
+  return days;
+}
+function niceStep(max){
+  if(max<=4)return 1;if(max<=10)return 2;if(max<=25)return 5;if(max<=50)return 10;if(max<=100)return 20;
+  const p=Math.pow(10,Math.floor(Math.log10(max/5)));return Math.ceil(max/5/p)*p;
+}
+function renderBar(days){
+  const W=560,H=240,L=34,R=8,T=22,B=30,pw=W-L-R,ph=H-T-B;
+  const max=Math.max(0,...days.map(d=>d.n));
+  const step=niceStep(max),yMax=Math.max(4,Math.ceil(max/step)*step);
+  const y=v=>T+ph-(v/yMax)*ph;
+  const svg=sv("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Diagram batang jumlah karya masuk per hari",class:"chart"});
+  for(let v=0;v<=yMax;v+=step){
+    svg.append(sv("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),class:v===0?"ax":"gl"}),sv("text",{x:L-6,y:y(v)+4,"text-anchor":"end",class:"tk"},v));
+  }
+  const slot=pw/days.length,bw=Math.min(24,slot*0.6);
+  let maxIdx=-1;days.forEach((d,i)=>{if(max>0&&d.n===max)maxIdx=i});
+  days.forEach((d,i)=>{
+    const cx=L+slot*i+slot/2,x=cx-bw/2,top=y(d.n),base=y(0),hh=base-top;
+    const tip=fmtDay(d.date)+": "+d.n+" karya";
+    if(d.n>0){
+      const r=Math.min(4,hh);
+      svg.append(sv("path",{d:"M"+x+","+base+"V"+(top+r)+"Q"+x+","+top+" "+(x+r)+","+top+"H"+(x+bw-r)+"Q"+(x+bw)+","+top+" "+(x+bw)+","+(top+r)+"V"+base+"Z",class:"bar"}));
+    }
+    if(i===maxIdx)svg.append(sv("text",{x:cx,y:top-6,"text-anchor":"middle",class:"val"},d.n));
+    if(days.length<=8||i%2===(days.length-1)%2)svg.append(sv("text",{x:cx,y:H-10,"text-anchor":"middle",class:"tk"},fmtDay(d.date)));
+    svg.append(sv("rect",{x:L+slot*i,y:T,width:slot,height:ph,fill:"transparent",tabindex:0,"data-tip":tip,"aria-label":tip}));
+  });
+  return svg;
+}
+function renderDonut(s){
+  const R=58,C=2*Math.PI*R;
+  const parts=[["layak","Layak",s.layak],["revisi","Perlu revisi",s.revisi],["baru","Belum diperiksa",s.baru]];
+  const svg=sv("svg",{viewBox:"0 0 160 160",role:"img","aria-label":"Diagram lingkaran status karya",class:"donut"});
+  svg.append(sv("circle",{cx:80,cy:80,r:R,fill:"none",class:"ring"}));
+  let acc=0;const nz=parts.filter(p=>p[2]>0).length;
+  for(const p of parts){
+    const k=p[0],l=p[1],n=p[2];if(!n)continue;
+    const len=n/s.total*C,gap=nz>1?2:0;
+    const tip=l+": "+n+" karya ("+Math.round(n/s.total*100)+"%)";
+    svg.append(sv("circle",{cx:80,cy:80,r:R,fill:"none",class:"seg "+k,"stroke-dasharray":Math.max(len-gap,0.5)+" "+C,"stroke-dashoffset":-acc,transform:"rotate(-90 80 80)",tabindex:0,"data-tip":tip,"aria-label":tip}));
+    acc+=len;
+  }
+  svg.append(sv("text",{x:80,y:84,"text-anchor":"middle",class:"cn"},s.total),sv("text",{x:80,y:102,"text-anchor":"middle",class:"cl"},"karya"));
+  return svg;
+}
+function render(){
+  const s=stats,days=dailyCounts();
+  $("#t-total").textContent=s.total;
+  $("#t-cek").textContent=s.layak+s.revisi;
+  $("#t-layak").textContent=s.layak;
+  $("#chart-bar").replaceChildren(renderBar(days));
+  $("#chart-donut").replaceChildren(renderDonut(s));
+  $("#bar-sub").textContent=s.total?"Total "+s.total+" karya masuk":"Belum ada karya masuk";
+  const parts=[["layak","Layak",s.layak],["revisi","Perlu revisi",s.revisi],["baru","Belum diperiksa",s.baru]];
+  $("#legend").replaceChildren(...parts.map(p=>h("li",{},h("i",{class:"sw "+p[0]}),h("span",{text:p[1]}),h("b",{text:p[2]}),h("span",{class:"pc",text:(s.total?Math.round(p[2]/s.total*100):0)+"%"}))));
+  $("#tbl-day").replaceChildren(h("tr",{},h("th",{text:"Tanggal"}),h("th",{text:"Karya masuk"})),...days.map(d=>h("tr",{},h("td",{text:fmtDay(d.date)}),h("td",{text:d.n}))));
+  $("#tbl-status").replaceChildren(h("tr",{},h("th",{text:"Status"}),h("th",{text:"Jumlah"})),...parts.map(p=>h("tr",{},h("td",{text:p[1]}),h("td",{text:p[2]}))));
+}
+function initTips(){
+  for(const id of ["chart-bar","chart-donut"]){
+    const box=$("#"+id).closest(".cbox"),tip=box.querySelector(".tip");
+    const show=(t,cx,cy)=>{
+      tip.textContent=t.getAttribute("data-tip");tip.hidden=false;
+      const r=box.getBoundingClientRect();
+      tip.style.left=Math.max(4,Math.min(cx-r.left+12,r.width-tip.offsetWidth-4))+"px";
+      tip.style.top=Math.max(4,cy-r.top-38)+"px";
+    };
+    box.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.hidden=true;return}show(t,e.clientX,e.clientY)});
+    box.addEventListener("pointerleave",()=>{tip.hidden=true});
+    box.addEventListener("focusin",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t)return;const b=t.getBoundingClientRect();show(t,b.left+b.width/2,b.top+10)});
+    box.addEventListener("focusout",()=>{tip.hidden=true});
+  }
+}
+async function loadStats(){
+  if(!configured)return;
+  try{
+    const r=await fetch(CONFIG.API_URL+"?action=stats");
+    const d=await r.json();
+    if(d&&typeof d.total==="number"){
+      stats={total:d.total,layak:d.layak|0,revisi:d.revisi|0,baru:d.baru|0,perHari:Array.isArray(d.perHari)?d.perHari:[]};
+      render();
+      $("#stamp").textContent="Angka diperbarui pukul "+new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit"}).format(new Date())+".";
+    }
+  }catch(e){$("#stamp").textContent="Angka belum bisa dimuat. Muat ulang halaman nanti."}
+}
+
+function start(){
+  initTips();
+  if(CONFIG.PAKAI_KODE)$("#kode-field").hidden=false;
+  if(!configured)$("#notice").classList.add("show");
+  $("#form").addEventListener("submit",kirim);
+  render();
+  loadStats();
+  if(configured)setInterval(()=>{if(!document.hidden)loadStats()},CONFIG.MUAT_ULANG_DETIK*1000);
+}
+start();
+})();
+</script>
+</body>
+</html>
